@@ -43,7 +43,18 @@ CLI утилита для работы с T-Invest API (Т-Инвестиции)
 ./bin/t-invest events:dividends --ticker SBER
 ./bin/t-invest events:bonds --ticker SU26238RMFS
 ./bin/t-invest events:reports --ticker SBER
+./bin/t-invest events:coupons --ticker SU26238RMFS
+./bin/t-invest instruments:consensus SBER
 ```
+
+## Ловушки API (проверено живьём, 2026-12)
+
+- **Один тикер — несколько инструментов.** FindInstrument отдаёт до ~100 строк без сортировки (SBER — семь UID). Выбор — `InstrumentRanker`: основная площадка, при равенстве доступная для торговли через API. Без точного совпадения тикера — `null`, чужой инструмент не подставляется.
+- **GetAssetReports ждёт UID или FIGI инструмента.** С `assetUid` шлюз отвечает 404.
+- **GetConsensusForecasts** — весь список одним ответом (~2350 активов), покрытие неполное: отсутствующего актива в списке нет.
+- **TradingSchedules** — время в RFC3339 без долей секунды (`2026-12-04T06:10:00Z`).
+- Классы исключений не должны попадать в контейнер: каталоги `*/Exception/*` исключены в `services.yaml`, иначе автоподключение падает на конструкторе с `int|string`.
+- CLI пишет кэш резолвера и лог в `var/` каталога запуска (`getcwd()`), не каталога пакета.
 
 ## Форматы вывода
 

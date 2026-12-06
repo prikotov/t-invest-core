@@ -23,6 +23,7 @@ services:
             - '../src/Component/TInvest/*/Dto/*'
             - '../src/Component/TInvest/*/Enum/*'
             - '../src/Component/TInvest/*/Request/*'
+            - '../src/Component/TInvest/*/Exception/*'
             - '../src/Service/*/Dto/*'
 
     TInvest\Core\Command\:

@@ -13,7 +13,9 @@ use TInvest\Core\Component\TInvest\InstrumentsService\Dto\FindInstrumentResponse
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetAssetFundamentalsRequestDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetAssetFundamentalsResponseDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetAssetReportsRequestDto;
+use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetBondCouponsRequestDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetBondEventsRequestDto;
+use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetConsensusForecastsResponseDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\InstrumentDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\TradingScheduleDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\TradingScheduleRequestDto;
@@ -28,6 +30,10 @@ interface InstrumentsServiceComponentInterface
     public function getAssetReports(GetAssetReportsRequestDto $request): Generator;
 
     public function getBondEvents(GetBondEventsRequestDto $request): Generator;
+
+    public function getBondCoupons(GetBondCouponsRequestDto $request): Generator;
+
+    public function getConsensusForecasts(): GetConsensusForecastsResponseDto;
 
     public function findInstrument(FindInstrumentRequestDto $request): FindInstrumentResponseDto;
 

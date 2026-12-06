@@ -8,6 +8,9 @@ use DateTimeImmutable;
 use TInvest\Core\Service\Instruments\Dto\AssetFundamentalViewDto;
 use TInvest\Core\Service\Instruments\Dto\AssetReportViewDto;
 use TInvest\Core\Service\Instruments\Dto\BondEventViewDto;
+use TInvest\Core\Service\Instruments\Dto\ConsensusViewDto;
+use TInvest\Core\Service\Instruments\Dto\CouponViewDto;
+use TInvest\Core\Service\Instruments\Dto\InstrumentCandidateViewDto;
 use TInvest\Core\Service\Instruments\Dto\DividendViewDto;
 use TInvest\Core\Service\Instruments\Dto\InstrumentSearchDto;
 use TInvest\Core\Service\Instruments\Dto\TradingScheduleViewDto;
@@ -60,4 +63,20 @@ interface InstrumentsServiceInterface
         ?DateTimeImmutable $from = null,
         ?DateTimeImmutable $to = null,
     ): array;
+    /**
+     * FindInstrument с ранжированием: точный тикер/ISIN, начало тикера, вхождение в имя.
+     *
+     * @return list<InstrumentCandidateViewDto>
+     */
+    public function searchCandidates(string $query): array;
+
+    /** @return list<CouponViewDto> */
+    public function getBondCoupons(
+        string $ticker,
+        ?DateTimeImmutable $from = null,
+        ?DateTimeImmutable $to = null,
+    ): array;
+
+    /** Консенсус аналитиков по активу; null — тикер не найден или актива нет в списке консенсуса. */
+    public function getConsensus(string $ticker): ?ConsensusViewDto;
 }

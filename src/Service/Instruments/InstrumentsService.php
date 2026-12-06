@@ -10,6 +10,7 @@ use Symfony\Contracts\Cache\CacheInterface;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\FindInstrumentRequestDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetAssetFundamentalsRequestDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetAssetReportsRequestDto;
+use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetBondCouponsRequestDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetBondEventsRequestDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\Dto\TradingScheduleRequestDto;
 use TInvest\Core\Component\TInvest\InstrumentsService\InstrumentsServiceComponentInterface;
@@ -17,6 +18,9 @@ use TInvest\Core\Component\TInvest\InstrumentsService\Request\GetDividendsReques
 use TInvest\Core\Service\Instruments\Dto\AssetFundamentalViewDto;
 use TInvest\Core\Service\Instruments\Dto\AssetReportViewDto;
 use TInvest\Core\Service\Instruments\Dto\BondEventViewDto;
+use TInvest\Core\Service\Instruments\Dto\ConsensusViewDto;
+use TInvest\Core\Service\Instruments\Dto\CouponViewDto;
+use TInvest\Core\Service\Instruments\Dto\InstrumentCandidateViewDto;
 use TInvest\Core\Service\Instruments\Dto\DividendViewDto;
 use TInvest\Core\Service\Instruments\Dto\InstrumentSearchDto;
 use TInvest\Core\Service\Instruments\Dto\TradingDayViewDto;
@@ -29,6 +33,7 @@ final class InstrumentsService implements InstrumentsServiceInterface
     public function __construct(
         private readonly InstrumentsServiceComponentInterface $component,
         private readonly CacheInterface $cache,
+        private readonly InstrumentRanker $ranker = new InstrumentRanker(),
     ) {
     }
 
@@ -104,33 +109,9 @@ final class InstrumentsService implements InstrumentsServiceInterface
     private function findBestInstrumentUid(string $ticker): ?string
     {
         $findResponse = $this->component->findInstrument(new FindInstrumentRequestDto($ticker));
-
-        $fallback = null;
-        foreach ($findResponse->instruments as $instrument) {
-            if ($instrument->ticker !== $ticker) {
-                continue;
-            }
-
-            if ($instrument->classCode === 'TQBR') {
-                return $instrument->uid;
-            }
-
-            if ($instrument->apiTradeAvailableFlag && $fallback === null) {
-                $fallback = $instrument->uid;
-            }
-        }
-
-        if ($fallback !== null) {
-            return $fallback;
-        }
-
-        if ($findResponse->instruments !== []) {
-            return $findResponse->instruments[0]->uid;
-        }
-
-        return null;
+        $best = $this->ranker->bestByTicker($findResponse->instruments, $ticker);
+        return $best?->uid;
     }
-
     #[Override]
     public function getFundamentalsByTickers(array $tickers): array
     {
@@ -254,12 +235,13 @@ final class InstrumentsService implements InstrumentsServiceInterface
         ?DateTimeImmutable $from = null,
         ?DateTimeImmutable $to = null,
     ): array {
-        $assetUid = $this->getAssetUidByTicker($ticker);
-        if ($assetUid === null) {
+        // GetAssetReports ждёт UID или FIGI инструмента; с assetUid шлюз отвечает 404 (проверено 2026-12-04).
+        $uid = $this->findBestInstrumentUid($ticker);
+        if ($uid === null) {
             return [];
         }
 
-        $request = new GetAssetReportsRequestDto($assetUid, $from, $to);
+        $request = new GetAssetReportsRequestDto($uid, $from, $to);
         $reports = iterator_to_array($this->component->getAssetReports($request));
 
         $result = [];
@@ -313,5 +295,83 @@ final class InstrumentsService implements InstrumentsServiceInterface
             ($b->eventDate ?? new DateTimeImmutable('@0')) <=> ($a->eventDate ?? new DateTimeImmutable('@0')));
 
         return $result;
+    }
+
+    /** {@inheritDoc} */
+    #[Override]
+    public function searchCandidates(string $query): array
+    {
+        $response = $this->component->findInstrument(new FindInstrumentRequestDto($query));
+        return array_map(
+            static fn(array $row): InstrumentCandidateViewDto => new InstrumentCandidateViewDto(
+                rank: $row['rank'],
+                match: $row['match'],
+                instrument: $row['instrument'],
+            ),
+            $this->ranker->rank($response->instruments, $query),
+        );
+    }
+
+    /** {@inheritDoc} */
+    #[Override]
+    public function getBondCoupons(
+        string $ticker,
+        ?DateTimeImmutable $from = null,
+        ?DateTimeImmutable $to = null,
+    ): array {
+        $uid = $this->findBestInstrumentUid($ticker);
+        if ($uid === null) {
+            return [];
+        }
+        $request = new GetBondCouponsRequestDto($uid, $from, $to);
+        $coupons = iterator_to_array($this->component->getBondCoupons($request));
+        $result = [];
+        foreach ($coupons as $coupon) {
+            $result[] = new CouponViewDto(
+                ticker: $ticker,
+                couponDate: $coupon->couponDate,
+                couponNumber: $coupon->couponNumber,
+                fixDate: $coupon->fixDate,
+                payOneBond: $coupon->payOneBond?->value,
+                currency: $coupon->payOneBond?->currency,
+                couponType: $coupon->couponType,
+                couponPeriod: $coupon->couponPeriod,
+            );
+        }
+        usort($result, fn(CouponViewDto $a, CouponViewDto $b): int =>
+            ($a->couponDate ?? new DateTimeImmutable('@0')) <=> ($b->couponDate ?? new DateTimeImmutable('@0')));
+        return $result;
+    }
+
+    /** {@inheritDoc} */
+    #[Override]
+    public function getConsensus(string $ticker): ?ConsensusViewDto
+    {
+        $assetUid = $this->getAssetUidByTicker($ticker);
+        if ($assetUid === null) {
+            return null;
+        }
+        $response = $this->component->getConsensusForecasts();
+        foreach ($response->items as $item) {
+            if ($item->assetUid !== $assetUid) {
+                continue;
+            }
+            return new ConsensusViewDto(
+                ticker: $ticker,
+                assetUid: $assetUid,
+                currency: $item->currency ?? '',
+                bestTargetPrice: $item->bestTargetPrice?->value,
+                bestTargetLow: $item->bestTargetLow?->value,
+                bestTargetHigh: $item->bestTargetHigh?->value,
+                buy: $item->totalBuyRecommend,
+                hold: $item->totalHoldRecommend,
+                sell: $item->totalSellRecommend,
+                total: $item->totalBuyRecommend + $item->totalHoldRecommend + $item->totalSellRecommend,
+                consensus: $item->consensus,
+                prognosisDate: $item->prognosisDate,
+                createdAt: $item->createdAt,
+            );
+        }
+        return null;
     }
 }

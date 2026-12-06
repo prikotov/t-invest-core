@@ -12,6 +12,13 @@ final readonly class InstrumentShortDto
         public string $instrumentType,
         public string $classCode,
         public bool $apiTradeAvailableFlag,
+        public ?string $figi = null,
+        public ?string $isin = null,
+        public ?string $name = null,
+        public ?int $lot = null,
+        public ?string $currency = null,
+        public ?string $assetUid = null,
+        public bool $forQualInvestorFlag = false,
     ) {
     }
 }

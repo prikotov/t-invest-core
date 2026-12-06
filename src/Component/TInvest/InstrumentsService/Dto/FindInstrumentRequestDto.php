@@ -8,6 +8,8 @@ final readonly class FindInstrumentRequestDto
 {
     public function __construct(
         public string $query,
+        public ?string $instrumentKind = null,
+        public bool $apiTradeAvailableFlag = false,
     ) {
     }
 }
