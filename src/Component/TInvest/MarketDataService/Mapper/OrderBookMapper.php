@@ -57,6 +57,8 @@ final class OrderBookMapper
             limitDown: $limitDownQuotation?->value,
             lastPrice: $lastPriceQuotation?->value,
             lastPriceTs: isset($data['lastPriceTs']) ? new DateTimeImmutable($data['lastPriceTs']) : null,
+            orderbookTs: isset($data['orderbookTs']) ? new DateTimeImmutable($data['orderbookTs']) : null,
+            closePrice: $this->quotationFactory->create($data['closePrice'] ?? null)?->value,
         );
     }
 }

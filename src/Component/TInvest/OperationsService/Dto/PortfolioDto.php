@@ -20,6 +20,8 @@ final readonly class PortfolioDto
      * @param MoneyDto|null $totalAmountPortfolio
      * @param Iterator<PortfolioPositionDto> $positions ленивый валидирующий итератор:
      *   DTO строится при итерации, ошибка маппинга одной позиции не скрывает предыдущие
+     * @param MoneyDto|null $dailyYield доходность за день (MoneyValue)
+     * @param float|null $dailyYieldRelative относительная доходность за день (Quotation)
      */
     public function __construct(
         public readonly ?MoneyDto $totalAmountShares,
@@ -30,6 +32,8 @@ final readonly class PortfolioDto
         public readonly PercentDto $expectedYield,
         public readonly ?MoneyDto $totalAmountPortfolio,
         public readonly Iterator $positions,
+        public readonly ?MoneyDto $dailyYield = null,
+        public readonly ?float $dailyYieldRelative = null,
     ) {
     }
 }

@@ -90,6 +90,8 @@ final class GetPositionsResponseMapper
                 $security['instrumentUid'],
                 $security['exchangeBlocked'] ?? false,
                 $security['instrumentType'],
+                isset($security['ticker']) ? (string)$security['ticker'] : null,
+                isset($security['classCode']) ? (string)$security['classCode'] : null,
             );
         }
 

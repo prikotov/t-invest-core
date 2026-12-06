@@ -121,6 +121,8 @@ final class GetPositionsResponseMapperTest extends TestCase
                     'instrumentUid' => 'inst-1',
                     'exchangeBlocked' => true,
                     'instrumentType' => 'share',
+                    'ticker' => 'SBER',
+                    'classCode' => 'TQBR',
                 ],
             ],
         ]);
@@ -129,6 +131,8 @@ final class GetPositionsResponseMapperTest extends TestCase
         $security = $result->securities[0];
         $this->assertSame('BBG000000001', $security->figi);
         $this->assertSame(5, $security->blocked);
+        $this->assertSame('SBER', $security->ticker);
+        $this->assertSame('TQBR', $security->classCode);
         $this->assertSame(100, $security->balance);
         $this->assertSame('pos-1', $security->positionUid);
         $this->assertSame('inst-1', $security->instrumentUid);

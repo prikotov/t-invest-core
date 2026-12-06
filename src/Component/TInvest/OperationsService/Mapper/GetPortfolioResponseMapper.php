@@ -48,6 +48,15 @@ final class GetPortfolioResponseMapper
         /** @var array<string, mixed>|null $expectedYieldData */
         $expectedYieldData = $data['expectedYield'] ?? null;
 
+/** @var array{units?: int|string, nano?: int|string}|null $dailyYieldRelativeRaw */
+        $dailyYieldRelativeRaw = $data['dailyYieldRelative'] ?? null;
+        $dailyYieldRelative = null;
+        if ($dailyYieldRelativeRaw !== null) {
+            $units = (float)($dailyYieldRelativeRaw['units'] ?? 0);
+            $nano = (int)($dailyYieldRelativeRaw['nano'] ?? 0);
+            $dailyYieldRelative = $units + (float)($nano / 1000000000);
+        }
+
         return new PortfolioDto(
             $this->moneyFactory->create($data['totalAmountShares'] ?? null),
             $this->moneyFactory->create($data['totalAmountBonds'] ?? null),
@@ -59,6 +68,8 @@ final class GetPortfolioResponseMapper
                 : $this->percentFactory->create(['units' => 0, 'nano' => 0]),
             $this->moneyFactory->create($data['totalAmountPortfolio'] ?? null),
             $this->mapPositions($positionsData),
+            $this->moneyFactory->create($data['dailyYield'] ?? null),
+            $dailyYieldRelative,
         );
     }
 
