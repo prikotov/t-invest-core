@@ -14,6 +14,8 @@ final readonly class PositionSecurityDto
         public readonly string $instrumentUid,
         public readonly bool $exchangeBlocked,
         public readonly string $instrumentType,
+        public readonly ?string $ticker = null,
+        public readonly ?string $classCode = null,
     ) {
     }
 }

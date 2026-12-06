@@ -48,6 +48,8 @@ final class OrderBookMapperTest extends TestCase
             'limitDown' => ['units' => '90', 'nano' => 0],
             'lastPrice' => ['units' => '101', 'nano' => 500000000],
             'lastPriceTs' => '2024-01-15T09:59:59Z',
+            'closePrice' => ['units' => '100', 'nano' => 250000000],
+            'orderbookTs' => '2024-01-15T10:00:01Z',
         ];
 
         $result = $this->mapper->map($data);
@@ -70,6 +72,8 @@ final class OrderBookMapperTest extends TestCase
         $this->assertSame(101.5, $result->lastPrice);
         $this->assertSame('2024-01-15T10:00:00+00:00', $result->time?->format(DATE_ATOM));
         $this->assertSame('2024-01-15T09:59:59+00:00', $result->lastPriceTs?->format(DATE_ATOM));
+        $this->assertSame(100.25, $result->closePrice);
+        $this->assertSame('2024-01-15T10:00:01+00:00', $result->orderbookTs?->format(DATE_ATOM));
     }
 
     public function testMapMissingTimeDoesNotFallBackToCurrentTime(): void

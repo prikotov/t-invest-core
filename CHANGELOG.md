@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `InstrumentShortDto`: FIGI, ISIN, название, лот, валюта, assetUid, флаг квалифицированного инвестора.
 - `FindInstrumentRequestDto`: `instrumentKind`, `apiTradeAvailableFlag`.
 - `TradingDayDto`: аукционы открытия/закрытия и премаркет.
+- `PositionSecurityDto`: тикер и площадка; `PortfolioDto`: `dailyYield`, `dailyYieldRelative`; `GetOrderBookResponseDto`: `closePrice`, `orderbookTs`.
 
 ## [1.0.0] - 2026-03-03
 
