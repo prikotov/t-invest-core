@@ -10,7 +10,7 @@ final readonly class LastPriceViewDto
 {
     public function __construct(
         public string $figi,
-        public float $price,
+        public ?float $price,
         public ?DateTimeImmutable $time,
         public ?string $ticker,
     ) {

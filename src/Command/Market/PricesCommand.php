@@ -70,7 +70,7 @@ final class PricesCommand extends Command
             $rows = array_map(fn($lastPrice) => [
                 $lastPrice->figi,
                 $lastPrice->ticker ?? 'N/A',
-                number_format($lastPrice->price, 2),
+                $lastPrice->price !== null ? number_format($lastPrice->price, 2) : '',
                 $lastPrice->time?->format('Y-m-d H:i:s') ?? 'N/A',
             ], $prices);
 
@@ -97,10 +97,10 @@ final class PricesCommand extends Command
         foreach ($prices as $lastPrice) {
             $time = $lastPrice->time?->format('Y-m-d H:i:s') ?? 'N/A';
             $output->writeln(sprintf(
-                '%-15s %-10s %15.2f %-20s',
+                '%-15s %-10s %15s %-20s',
                 $lastPrice->figi,
                 $lastPrice->ticker ?? 'N/A',
-                $lastPrice->price,
+                $lastPrice->price !== null ? number_format($lastPrice->price, 2) : '',
                 $time
             ));
         }
