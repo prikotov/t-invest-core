@@ -164,10 +164,18 @@ final class InstrumentsServiceComponentTest extends TestCase
     public function testGetDividendsIsReadOnlyPost(): void
     {
         $this->queueResponse(200, '{"dividends":[]}');
-        iterator_to_array($this->createComponent()->getDividends(new GetDividendsRequestDto('BBG004730N88', null, null)));
+        iterator_to_array($this->createComponent()->getDividends(
+            new GetDividendsRequestDto('BBG004730N88', new \DateTimeImmutable('2025-01-01'), new \DateTimeImmutable('2027-01-01')),
+        ));
+        $request = $this->transactions[0]['request'];
         self::assertSame(
             'https://invest-public-api.test.local/tinkoff.public.invest.api.contract.v1.InstrumentsService/GetDividends',
-            (string)$this->transactions[0]['request']->getUri(),
+            (string)$request->getUri(),
+        );
+        // с датой «Y-m-d» и полем figi шлюз отвечает 400 (code 3) — проверено живьём 2026-12-06
+        self::assertSame(
+            ['instrumentId' => 'BBG004730N88', 'from' => '2025-01-01T00:00:00.000Z', 'to' => '2027-01-01T00:00:00.000Z'],
+            json_decode((string)$request->getBody(), true),
         );
     }
 }
