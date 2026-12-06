@@ -21,6 +21,12 @@ final readonly class TradingDayDto
         public ?DateTimeInterface $clearingStart = null,
         public ?DateTimeInterface $clearingEnd = null,
         public ?string $holidayName = null,
+        public ?DateTimeInterface $openingAuctionStartTime = null,
+        public ?DateTimeInterface $openingAuctionEndTime = null,
+        public ?DateTimeInterface $closingAuctionStartTime = null,
+        public ?DateTimeInterface $closingAuctionEndTime = null,
+        public ?DateTimeInterface $premarketStartTime = null,
+        public ?DateTimeInterface $premarketEndTime = null,
     ) {
     }
 }

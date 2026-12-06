@@ -32,6 +32,12 @@ final class TradingScheduleMapper
                     clearingStart: $this->parseTime($day['clearingStartTime'] ?? null),
                     clearingEnd: $this->parseTime($day['clearingEndTime'] ?? null),
                     holidayName: $day['holidayName'] ?? null,
+                    openingAuctionStartTime: $this->parseTime($day['openingAuctionStartTime'] ?? null),
+                    openingAuctionEndTime: $this->parseTime($day['openingAuctionEndTime'] ?? null),
+                    closingAuctionStartTime: $this->parseTime($day['closingAuctionStartTime'] ?? null),
+                    closingAuctionEndTime: $this->parseTime($day['closingAuctionEndTime'] ?? null),
+                    premarketStartTime: $this->parseTime($day['premarketStartTime'] ?? null),
+                    premarketEndTime: $this->parseTime($day['premarketEndTime'] ?? null),
                 );
             }
             $exchanges[] = new TradingScheduleDto(
@@ -57,7 +63,17 @@ final class TradingScheduleMapper
         if ($time === null || $time === '') {
             return null;
         }
+        // TradingSchedules отдаёт время в RFC3339 без долей секунды: 2026-12-04T06:10:00Z
         $dt = DateTimeImmutable::createFromFormat('Y-m-d\TH:i:s.u\Z', $time);
+        if ($dt === false) {
+            $dt = DateTimeImmutable::createFromFormat('Y-m-d\TH:i:s\Z', $time);
+        }
+        if ($dt === false) {
+            $dt = DateTimeImmutable::createFromFormat('Y-m-d\TH:i:s.uP', $time);
+        }
+        if ($dt === false) {
+            $dt = DateTimeImmutable::createFromFormat('Y-m-d\TH:i:sP', $time);
+        }
         if ($dt === false) {
             $dt = DateTimeImmutable::createFromFormat('H:i:s', $time);
         }

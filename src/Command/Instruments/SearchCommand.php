@@ -46,38 +46,42 @@ final class SearchCommand extends Command
         $limit = (int)$input->getOption('limit');
         $format = $this->getFormat($input);
 
-        $instruments = $this->instrumentsService->search($query);
+        // ранжированный поиск: точный тикер/ISIN → начало тикера → вхождение в имя
+        $candidates = $this->instrumentsService->searchCandidates($query);
 
-        if (empty($instruments)) {
+        if ($candidates === []) {
             $output->writeln('<comment>No instruments found</comment>');
             return Command::SUCCESS;
         }
 
-        $instruments = array_slice($instruments, 0, $limit);
+        $candidates = array_slice($candidates, 0, $limit);
 
         if ($format !== 'table') {
-            $rows = array_map(fn($instrument) => [
-                $instrument->ticker,
-                $instrument->instrumentType,
-                $instrument->classCode,
-                $instrument->apiTradeAvailableFlag ? 'yes' : 'no',
-            ], $instruments);
+            $rows = array_map(fn($candidate) => [
+                $candidate->instrument->ticker,
+                $candidate->instrument->instrumentType,
+                $candidate->instrument->classCode,
+                $candidate->instrument->apiTradeAvailableFlag ? 'yes' : 'no',
+                $candidate->match,
+            ], $candidates);
 
             return $this->outputFormat(
                 $output,
                 $format,
-                ['Ticker', 'Type', 'Class', 'Tradeable'],
+                ['Ticker', 'Type', 'Class', 'Tradeable', 'Match'],
                 $rows,
                 sprintf('Search results for "%s"', $query)
             );
         }
 
-        foreach ($instruments as $instrument) {
+        foreach ($candidates as $candidate) {
+            $instrument = $candidate->instrument;
             $output->writeln(sprintf(
-                '<info>%-10s</info> %-15s [%s] %s',
+                '<info>%-10s</info> %-15s [%s] %-10s %s',
                 $instrument->ticker,
                 $instrument->instrumentType,
                 $instrument->classCode,
+                $candidate->match,
                 $instrument->apiTradeAvailableFlag ? 'tradeable' : ''
             ));
         }
@@ -85,8 +89,8 @@ final class SearchCommand extends Command
         $output->writeln('');
         $output->writeln(sprintf(
             '<comment>Total: %d (showing %d)</comment>',
-            count($this->instrumentsService->search($query)),
-            count($instruments),
+            count($this->instrumentsService->searchCandidates($query)),
+            count($candidates),
         ));
 
         return Command::SUCCESS;

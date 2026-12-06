@@ -22,6 +22,13 @@ final readonly class FindInstrumentResponseMapper
                 instrumentType: (string)($item['instrumentType'] ?? ''),
                 classCode: (string)($item['classCode'] ?? ''),
                 apiTradeAvailableFlag: (bool)($item['apiTradeAvailableFlag'] ?? false),
+                figi: isset($item['figi']) ? (string)$item['figi'] : null,
+                isin: isset($item['isin']) ? (string)$item['isin'] : null,
+                name: isset($item['name']) ? (string)$item['name'] : null,
+                lot: isset($item['lot']) ? (int)$item['lot'] : null,
+                currency: isset($item['currency']) ? (string)$item['currency'] : null,
+                assetUid: isset($item['assetUid']) ? (string)$item['assetUid'] : null,
+                forQualInvestorFlag: (bool)($item['forQualInvestorFlag'] ?? false),
             );
         }
 

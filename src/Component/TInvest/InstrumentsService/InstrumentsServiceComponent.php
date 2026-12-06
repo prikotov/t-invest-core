@@ -26,7 +26,12 @@ use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetAssetFundamental
 use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetAssetFundamentalsResponseMapper;
 use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetAssetReportsRequestMapper;
 use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetAssetReportsResponseMapper;
+use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetBondCouponsRequestDto;
+use TInvest\Core\Component\TInvest\InstrumentsService\Dto\GetConsensusForecastsResponseDto;
+use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetBondCouponsRequestMapper;
+use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetBondCouponsResponseMapper;
 use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetBondEventsRequestMapper;
+use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetConsensusForecastsResponseMapper;
 use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetBondEventsResponseMapper;
 use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetDividendsRequestMapper;
 use TInvest\Core\Component\TInvest\InstrumentsService\Mapper\GetDividendsResponseMapper;
@@ -55,6 +60,9 @@ final class InstrumentsServiceComponent implements InstrumentsServiceComponentIn
         private readonly GetAssetReportsResponseMapper $getAssetReportsResponseMapper,
         private readonly GetBondEventsRequestMapper $getBondEventsRequestMapper,
         private readonly GetBondEventsResponseMapper $getBondEventsResponseMapper,
+        private readonly GetBondCouponsRequestMapper $getBondCouponsRequestMapper,
+        private readonly GetBondCouponsResponseMapper $getBondCouponsResponseMapper,
+        private readonly GetConsensusForecastsResponseMapper $getConsensusForecastsResponseMapper,
     ) {
     }
 
@@ -250,5 +258,53 @@ final class InstrumentsServiceComponent implements InstrumentsServiceComponentIn
         }
 
         yield from $this->getBondEventsResponseMapper->map($data);
+    }
+    #[Override]
+    public function getBondCoupons(GetBondCouponsRequestDto $request): Generator
+    {
+        $body = $this->getBondCouponsRequestMapper->map($request);
+        $this->logger->debug("Get bond coupons: {request}", [
+            'request' => $body,
+        ]);
+
+        $res = $this->client->post(
+            $this->getUrl('tinkoff.public.invest.api.contract.v1.InstrumentsService/GetBondCoupons'),
+            [
+                'headers' => $this->getHeaders(),
+                'body' => $body,
+            ]
+        );
+
+        $data = (string)$res->getBody();
+
+        $encoded = json_encode(json_decode($data));
+        if ($encoded !== false) {
+            $this->logger->debug($encoded);
+        }
+
+        yield from $this->getBondCouponsResponseMapper->map($data);
+    }
+
+    #[Override]
+    public function getConsensusForecasts(): GetConsensusForecastsResponseDto
+    {
+        $this->logger->debug("Get consensus forecasts");
+
+        $res = $this->client->post(
+            $this->getUrl('tinkoff.public.invest.api.contract.v1.InstrumentsService/GetConsensusForecasts'),
+            [
+                'headers' => $this->getHeaders(),
+                'body' => '{}',
+            ]
+        );
+
+        $data = (string)$res->getBody();
+
+        $encoded = json_encode(json_decode($data));
+        if ($encoded !== false) {
+            $this->logger->debug($encoded);
+        }
+
+        return $this->getConsensusForecastsResponseMapper->map($data);
     }
 }

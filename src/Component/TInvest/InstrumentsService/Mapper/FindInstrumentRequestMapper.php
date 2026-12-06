@@ -12,6 +12,8 @@ final readonly class FindInstrumentRequestMapper
     {
         return json_encode([
             'query' => $dto->query,
+            'instrumentKind' => $dto->instrumentKind ?? 'INSTRUMENT_TYPE_UNSPECIFIED',
+            'apiTradeAvailableFlag' => $dto->apiTradeAvailableFlag,
         ], JSON_THROW_ON_ERROR);
     }
 }
