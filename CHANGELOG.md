@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`TInvestBrokerException` с аргументом `int|string`) и падал при компиляции — каталоги `*/Exception/*` исключены из автоподключения.
 - `getAssetReports()`: запрос шёл с `assetUid`, API отвечает на него 404 — теперь UID инструмента.
 - `TradingScheduleMapper`: время сессий `2026-12-04T06:10:00Z` (RFC3339 без долей секунды) не разбиралось, времена были пустыми.
+- `GetDividends`: запрос уходил с полем `figi` и датой «Y-m-d» — шлюз отвечал 400 (code 3). Теперь `instrumentId` (FIGI или UID) и даты RFC3339.
 
 ### Changed
 - Разрешение тикера строгое: без точного совпадения `getInstrumentUidByTicker()` возвращает `null`,
