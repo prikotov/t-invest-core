@@ -112,4 +112,15 @@ final class LastPriceMapperTest extends TestCase
 
         $this->assertCount(2, $result->lastPrices);
     }
+
+    public function testMapKeepsInstrumentWithoutPrice(): void
+    {
+        $result = (new LastPriceMapper(new QuotationFactory()))->map(['lastPrices' => [
+            ['figi' => 'BBG004730N88', 'price' => ['units' => '100', 'nano' => 0], 'instrumentUid' => 'u1'],
+            ['instrumentUid' => 'u2'],
+        ]]);
+        self::assertCount(2, $result->lastPrices);
+        self::assertSame(100.0, $result->lastPrices[0]->price?->value);
+        self::assertNull($result->lastPrices[1]->price);
+    }
 }

@@ -48,8 +48,8 @@ final class LastPriceMapper
                 ));
             }
 
-            $price = $this->quotationFactory->create($lastPrice['price'])
-                ?? throw new \InvalidArgumentException('Price required');
+            // Инструмент без сделок приходит без price (проверено живьём): это «нет цены», а не ошибка ответа
+            $price = $this->quotationFactory->create($lastPrice['price'] ?? null);
 
             $lastPrices[] = new LastPriceDto(
                 $lastPrice['figi'] ?? '',

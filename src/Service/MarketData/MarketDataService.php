@@ -58,7 +58,7 @@ final class MarketDataService implements MarketDataServiceInterface
         foreach ($response->lastPrices as $lastPrice) {
             yield new LastPriceViewDto(
                 figi: $lastPrice->figi,
-                price: $lastPrice->price->value,
+                price: $lastPrice->price?->value,
                 time: $lastPrice->time,
                 ticker: $lastPrice->ticker,
             );

@@ -11,7 +11,8 @@ final readonly class LastPriceDto
 {
     public function __construct(
         public readonly string $figi,
-        public readonly QuotationDto $price,
+        /** Цена отсутствует у инструментов без сделок — не ошибка, а «нет цены» */
+        public readonly ?QuotationDto $price,
         public readonly ?DateTimeImmutable $time,
         public readonly ?string $ticker,
         public readonly ?string $classCode,
