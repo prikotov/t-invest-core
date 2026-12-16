@@ -67,7 +67,56 @@ final class GetInstrumentByResponseMapperTest extends TestCase
         $this->assertTrue($instrument->shortEnabledFlag);
         $this->assertTrue($instrument->buyAvailableFlag);
         $this->assertTrue($instrument->sellAvailableFlag);
+        $this->assertSame(0.01, $instrument->minPriceIncrement->value);
         $this->assertNotNull($instrument->first1minCandleDate);
         $this->assertNotNull($instrument->first1dayCandleDate);
+    }
+
+    public function testMapWithoutMinPriceIncrementReturnsNull(): void
+    {
+        // Паритет легаси (isset → null): поле отсутствует у части реальных
+        // инструментов — подстановка нуля запрещена.
+        $json = json_encode([
+            'instrument' => [
+                'figi' => 'BBG000000002',
+                'ticker' => 'MOEXCN',
+                'classCode' => 'SNDX',
+                'isin' => '',
+                'lot' => 1,
+                'currency' => 'RUB',
+                'klong' => ['units' => '0', 'nano' => 0],
+                'kshort' => ['units' => '0', 'nano' => 0],
+                'dlong' => ['units' => '0', 'nano' => 0],
+                'dshort' => ['units' => '0', 'nano' => 0],
+                'dlongMin' => ['units' => '0', 'nano' => 0],
+                'dshortMin' => ['units' => '0', 'nano' => 0],
+                'shortEnabledFlag' => false,
+                'name' => 'Индекс MOEX CN',
+                'exchange' => 'MOEX',
+                'countryOfRisk' => 'RU',
+                'countryOfRiskName' => 'Россия',
+                'instrumentType' => 'index',
+                'tradingStatus' => 'SECURITY_TRADING_STATUS_NOT_AVAILABLE_FOR_TRADING',
+                'otcFlag' => false,
+                'buyAvailableFlag' => false,
+                'sellAvailableFlag' => false,
+                'apiTradeAvailableFlag' => false,
+                'uid' => '7ad47d78-8e53-4b52-a2ef-c0b7ab580850',
+                'realExchange' => 'REAL_EXCHANGE_MOEX',
+                'positionUid' => 'pos-uid-2',
+                'forIisFlag' => false,
+                'forQualInvestorFlag' => false,
+                'weekendFlag' => false,
+                'blockedTcaFlag' => false,
+                'instrumentKind' => 'INSTRUMENT_KIND_INDEX',
+                'first1minCandleDate' => '2020-01-01T00:00:00Z',
+                'first1dayCandleDate' => '2020-01-01T00:00:00Z',
+            ],
+        ]);
+
+        $mapper = new GetInstrumentByResponseMapper(new QuantityFactory());
+        $instrument = $mapper->map($json);
+
+        $this->assertNull($instrument->minPriceIncrement);
     }
 }
