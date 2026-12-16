@@ -48,7 +48,9 @@ final class GetInstrumentByResponseMapper
             otcFlag: isset($instrument['otcFlag']) ? (bool)$instrument['otcFlag'] : null,
             buyAvailableFlag: (bool)($instrument['buyAvailableFlag'] ?? false),
             sellAvailableFlag: (bool)($instrument['sellAvailableFlag'] ?? false),
-            minPriceIncrement: $this->quantityFactory->create($instrument['minPriceIncrement'] ?? $emptyQuantity),
+            minPriceIncrement: isset($instrument['minPriceIncrement'])
+                ? $this->quantityFactory->create($instrument['minPriceIncrement'])
+                : null,
             apiTradeAvailableFlag: isset($instrument['apiTradeAvailableFlag'])
                 ? (bool)$instrument['apiTradeAvailableFlag']
                 : null,

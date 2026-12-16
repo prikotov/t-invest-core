@@ -32,7 +32,7 @@ final readonly class InstrumentDto
         public readonly ?bool $otcFlag,
         public readonly bool $buyAvailableFlag,
         public readonly bool $sellAvailableFlag,
-        public readonly QuantityDto $minPriceIncrement,
+        public readonly ?QuantityDto $minPriceIncrement,
         public readonly ?bool $apiTradeAvailableFlag,
         public readonly string $uid,
         public readonly string $realExchange,
