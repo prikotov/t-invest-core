@@ -29,6 +29,7 @@ final class OrderBookMapperTest extends TestCase
         $this->assertNull($result->limitDown);
         $this->assertNull($result->lastPrice);
         $this->assertNull($result->lastPriceTs);
+        $this->assertNull($result->closePriceTs);
     }
 
     public function testMapOrderBook(): void
@@ -49,6 +50,7 @@ final class OrderBookMapperTest extends TestCase
             'lastPrice' => ['units' => '101', 'nano' => 500000000],
             'lastPriceTs' => '2024-01-15T09:59:59Z',
             'closePrice' => ['units' => '100', 'nano' => 250000000],
+            'closePriceTs' => '2024-01-15T09:59:58Z',
             'orderbookTs' => '2024-01-15T10:00:01Z',
         ];
 
@@ -73,6 +75,7 @@ final class OrderBookMapperTest extends TestCase
         $this->assertSame('2024-01-15T10:00:00+00:00', $result->time?->format(DATE_ATOM));
         $this->assertSame('2024-01-15T09:59:59+00:00', $result->lastPriceTs?->format(DATE_ATOM));
         $this->assertSame(100.25, $result->closePrice);
+        $this->assertSame('2024-01-15T09:59:58+00:00', $result->closePriceTs?->format(DATE_ATOM));
         $this->assertSame('2024-01-15T10:00:01+00:00', $result->orderbookTs?->format(DATE_ATOM));
     }
 
@@ -102,6 +105,7 @@ final class OrderBookMapperTest extends TestCase
 
         $this->assertNull($result->lastPrice);
         $this->assertNull($result->lastPriceTs);
+        $this->assertNull($result->closePriceTs);
         $this->assertNotNull($result->time);
     }
 }

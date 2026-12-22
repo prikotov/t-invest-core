@@ -25,6 +25,7 @@ final readonly class GetOrderBookResponseDto
         public readonly ?DateTimeImmutable $lastPriceTs = null,
         public readonly ?DateTimeImmutable $orderbookTs = null,
         public readonly ?float $closePrice = null,
+        public readonly ?DateTimeImmutable $closePriceTs = null,
     ) {
     }
 }
